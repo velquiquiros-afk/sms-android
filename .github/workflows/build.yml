@@ -1,17 +1,14 @@
-name: Build APK
+name: Build SMS Android
 
 on:
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -22,15 +19,18 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Build with build.sh and Gradle
+      - name: Preparar dependencias (SDL y submódulos)
         run: |
-          chmod +x build.sh gradlew
-          ./build.sh assembleDebug
+          chmod +x build.sh
+          ./build.sh
 
-      - name: Upload APK
+      - name: Dar permisos a gradlew
+        run: chmod +x gradlew
+
+      - name: Compilar APK Debug
+        run: ./gradlew assembleDebug
+
+      - name: Subir APK generado
         uses: actions/upload-artifact@v4
         with:
           name: sms-launcher-apk
